@@ -5,6 +5,7 @@ import com.guicedee.client.services.lifecycle.IGuicePreStartup;
 import com.guicedee.mailclient.implementations.*;
 
 module com.guicedee.mailclient {
+    requires com.guicedee.jsonrepresentation;
     exports com.guicedee.mailclient;
     exports com.guicedee.mailclient.implementations;
 
