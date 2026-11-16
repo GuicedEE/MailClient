@@ -54,8 +54,8 @@ public class MailClientPreStartup implements IGuicePreStartup<MailClientPreStart
                 .forEach(ci -> {
                     log.debug("Found Mail Connection on class - {}", ci.getName());
                     var ann = ClassLoading.loadClass(ci).getAnnotation(MailConnectionOptions.class);
-                    String connectionName = ann.value();
-                    MailConnectionOptions wrapped = wrapConnectionOptions(connectionName, ann);
+                    MailConnectionOptions wrapped = wrapConnectionOptions(ann.value(), ann);
+                    String connectionName = wrapped.value();
                     packageMailConnections.computeIfAbsent(ci.getPackageName(), k -> new ArrayList<>()).add(wrapped);
                     connectionsByName.putIfAbsent(connectionName, wrapped);
                 });
@@ -75,10 +75,10 @@ public class MailClientPreStartup implements IGuicePreStartup<MailClientPreStart
                     {
                         Class<?> packageInfoClass = Class.forName(packageInfoClassName);
                         var ann = packageInfoClass.getAnnotation(MailConnectionOptions.class);
-                        if (ann != null && !connectionsByName.containsKey(ann.value()))
+                        if (ann != null && !connectionsByName.containsKey(wrapConnectionOptions(ann.value(), ann).value()))
                         {
-                            String connectionName = ann.value();
-                            MailConnectionOptions wrapped = wrapConnectionOptions(connectionName, ann);
+                            MailConnectionOptions wrapped = wrapConnectionOptions(ann.value(), ann);
+                            String connectionName = wrapped.value();
                             packageMailConnections.computeIfAbsent(packageName, k -> new ArrayList<>()).add(wrapped);
                             connectionsByName.putIfAbsent(connectionName, wrapped);
                             log.debug("Found Mail Connection on package-info - {} (connection={})", packageName, connectionName);
@@ -183,14 +183,9 @@ public class MailClientPreStartup implements IGuicePreStartup<MailClientPreStart
      */
     static String envForName(String name, String property, String defaultValue)
     {
-        String normalizedName = name.toUpperCase().replace('-', '_').replace('.', '_');
-        String scopedKey = "MAIL_" + normalizedName + "_" + property;
-        String scopedValue = com.guicedee.client.Environment.getSystemPropertyOrEnvironment(scopedKey, null);
-        if (scopedValue != null && !scopedValue.isBlank())
-        {
-            return scopedValue;
-        }
-        return com.guicedee.client.Environment.getSystemPropertyOrEnvironment("MAIL_" + property, defaultValue);
+        String normalizedName = name.toUpperCase(java.util.Locale.ROOT).replace('-', '_').replace('.', '_');
+        return com.guicedee.client.Environment.getSystemPropertyOrEnvironment(
+                java.util.List.of("MAIL_" + normalizedName + "_" + property, "MAIL_" + property), defaultValue);
     }
 }
 
