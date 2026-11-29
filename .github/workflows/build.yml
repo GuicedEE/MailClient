@@ -1,4 +1,4 @@
-name: GuicedEE Mail Client
+name: Guiced Mail Client
 on:
   workflow_dispatch:
     inputs:

@@ -1,4 +1,4 @@
-# GuicedEE Mail Client
+# Guiced Mail Client
 
 [![Build](https://github.com/GuicedEE/GuicedMailClient/actions/workflows/build.yml/badge.svg)](https://github.com/GuicedEE/GuicedMailClient/actions/workflows/build.yml)
 [![Maven Central](https://img.shields.io/maven-central/v/guiced.net/mail-client)](https://central.sonatype.com/artifact/guiced.net/mail-client)
@@ -8,7 +8,7 @@
 ![Guice 7](https://img.shields.io/badge/Guice-7%2B-green)
 ![Vert.X 5](https://img.shields.io/badge/Vert.x-5%2B-green)
 
-**Annotation-driven SMTP mail client** for the [GuicedEE](https://github.com/GuicedEE) / Vert.x stack.
+**Annotation-driven SMTP mail client** for the [Guiced](https://github.com/GuicedEE) / Vert.x stack.
 Declare SMTP connections with annotations — everything is discovered at startup via ClassGraph, wired through Guice, and managed by the Vert.x Mail Client with connection pooling.
 
 Built on [Vert.x Mail Client](https://vertx.io/docs/vertx-mail-client/java/) · [Google Guice](https://github.com/google/guice) · JPMS module `com.guicedee.mailclient` · Java 25+
@@ -106,7 +106,7 @@ module my.app {
 }
 ```
 
-**Step 4** — Bootstrap GuicedEE:
+**Step 4** — Bootstrap Guiced:
 
 ```java
 IGuiceContext.instance().inject();
@@ -308,7 +308,7 @@ flowchart LR
     com_guicedee_mailclient["com.guicedee.mailclient"]
     com_guicedee_mailclient --> io_vertx_mail_client["io.vertx.mail.client<br/>Vert.x Mail Client"]
     com_guicedee_mailclient --> com_guicedee_vertx["com.guicedee.vertx<br/>Vert.x lifecycle"]
-    com_guicedee_mailclient --> com_guicedee_client["com.guicedee.client<br/>GuicedEE SPI contracts"]
+    com_guicedee_mailclient --> com_guicedee_client["com.guicedee.client<br/>Guiced SPI contracts"]
     com_guicedee_mailclient --> io_github_classgraph["io.github.classgraph<br/>annotation scanning"]
     com_guicedee_mailclient --> org_apache_commons_lang3["org.apache.commons.lang3<br/>StringUtils"]
 ```

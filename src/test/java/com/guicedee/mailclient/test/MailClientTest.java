@@ -10,7 +10,7 @@ import org.junit.jupiter.api.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Tests for the GuicedEE Mail Client module.
+ * Tests for the Guiced Mail Client module.
  * <p>
  * These tests verify annotation scanning, Guice binding, and MailService injection.
  * A real SMTP server is NOT required — tests validate the wiring only.
