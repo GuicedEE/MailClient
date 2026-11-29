@@ -11,8 +11,7 @@ import java.lang.annotation.Target;
  */
 @Retention(RetentionPolicy.RUNTIME)
 @Target({ElementType.TYPE, ElementType.PACKAGE})
-public @interface MailConnectionOptions
-{
+public @interface MailConnectionOptions {
     /**
      * @return Logical name of this mail connection for bindings (used with {@code @Named}).
      */
@@ -121,8 +120,7 @@ public @interface MailConnectionOptions
     /**
      * StartTLS modes mapping to Vert.x StartTLSOptions.
      */
-    enum StartTLSMode
-    {
+    enum StartTLSMode {
         DISABLED,
         OPTIONAL,
         REQUIRED
@@ -131,11 +129,9 @@ public @interface MailConnectionOptions
     /**
      * Login modes mapping to Vert.x LoginOption.
      */
-    enum LoginMode
-    {
+    enum LoginMode {
         DISABLED,
         NONE,
         REQUIRED
     }
 }
-

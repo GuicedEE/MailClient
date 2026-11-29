@@ -16,33 +16,28 @@ import static org.junit.jupiter.api.Assertions.*;
  * A real SMTP server is NOT required — tests validate the wiring only.
  */
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
-public class MailClientTest
-{
+public class MailClientTest {
     @BeforeAll
-    static void init()
-    {
+    static void init() {
         IGuiceContext.registerModule("com.guicedee.mailclient.test");
         IGuiceContext.instance().inject();
     }
 
     @AfterAll
-    static void destroy()
-    {
+    static void destroy() {
         IGuiceContext.instance().destroy();
     }
 
     @Test
     @Order(1)
-    void testMailClientBound()
-    {
+    void testMailClientBound() {
         var client = IGuiceContext.get(Key.get(MailClient.class, Names.named("test-smtp")));
         assertNotNull(client, "MailClient should be bound with @Named('test-smtp')");
     }
 
     @Test
     @Order(2)
-    void testMailServiceBound()
-    {
+    void testMailServiceBound() {
         var service = IGuiceContext.get(Key.get(MailService.class, Names.named("test-smtp")));
         assertNotNull(service, "MailService should be bound with @Named('test-smtp')");
         assertEquals("test-smtp", service.getConnectionName());
@@ -51,11 +46,9 @@ public class MailClientTest
 
     @Test
     @Order(3)
-    void testMailServiceSingleton()
-    {
+    void testMailServiceSingleton() {
         var service1 = IGuiceContext.get(Key.get(MailService.class, Names.named("test-smtp")));
         var service2 = IGuiceContext.get(Key.get(MailService.class, Names.named("test-smtp")));
         assertSame(service1, service2, "MailService should be a singleton");
     }
 }
-

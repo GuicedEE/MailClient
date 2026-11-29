@@ -7,22 +7,17 @@ import lombok.extern.log4j.Log4j2;
  * Cleans up Vert.x mail clients on application shutdown.
  */
 @Log4j2
-public class MailClientPreDestroy implements IGuicePreDestroy<MailClientPreDestroy>
-{
+public class MailClientPreDestroy implements IGuicePreDestroy<MailClientPreDestroy> {
     @Override
-    public void onDestroy()
-    {
+    public void onDestroy() {
         log.info("Shutting down mail clients...");
 
         MailClientModule.getMailClients().forEach((connectionName, client) -> {
-            try
-            {
+            try {
                 client.close()
                         .onSuccess(v -> log.debug("Mail client '{}' closed.", connectionName))
                         .onFailure(t -> log.error("Failed to close mail client '{}'", connectionName, t));
-            }
-            catch (Exception e)
-            {
+            } catch (Exception e) {
                 log.error("Error closing mail client '{}'", connectionName, e);
             }
         });
@@ -31,9 +26,7 @@ public class MailClientPreDestroy implements IGuicePreDestroy<MailClientPreDestr
     }
 
     @Override
-    public Integer sortOrder()
-    {
+    public Integer sortOrder() {
         return Integer.MAX_VALUE - 100;
     }
 }
-

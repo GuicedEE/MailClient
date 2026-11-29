@@ -11,22 +11,19 @@ import java.util.List;
  * for potential future initialization (e.g. health checks, connection validation).
  */
 @Log4j2
-public class MailClientPostStartup implements IGuicePostStartup<MailClientPostStartup>
-{
+public class MailClientPostStartup implements IGuicePostStartup<MailClientPostStartup> {
     @Override
-    public List<Uni<Boolean>> postLoad()
-    {
+    public List<Uni<Boolean>> postLoad() {
         return List.of(Uni.createFrom().item(() -> {
-            log.info("Mail client initialized. {} connection(s) configured.",
+            log.info(
+                    "Mail client initialized. {} connection(s) configured.",
                     MailClientModule.getMailClients().size());
             return true;
         }));
     }
 
     @Override
-    public Integer sortOrder()
-    {
+    public Integer sortOrder() {
         return Integer.MAX_VALUE - 200;
     }
 }
-

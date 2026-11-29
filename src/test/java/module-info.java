@@ -4,7 +4,8 @@ module com.guicedee.mailclient.test {
     requires com.guicedee.vertx;
     requires org.junit.jupiter.api;
 
-    opens com.guicedee.mailclient.test to com.google.guice, com.guicedee.mailclient, org.junit.platform.commons;
+    opens com.guicedee.mailclient.test to
+            com.google.guice,
+            com.guicedee.mailclient,
+            org.junit.platform.commons;
 }
-
-

@@ -20,20 +20,16 @@ import java.util.Map;
  * for each discovered {@link MailConnectionOptions}.
  */
 @Log4j2
-public class MailClientModule extends AbstractModule implements IGuiceModule<MailClientModule>
-{
+public class MailClientModule extends AbstractModule implements IGuiceModule<MailClientModule> {
     @Getter
     private static final Map<String, MailClient> mailClients = new HashMap<>();
 
     @Override
-    protected void configure()
-    {
+    protected void configure() {
         MailClientPreStartup.getPackageMailConnections().forEach((packageName, connections) -> {
-            for (MailConnectionOptions options : connections)
-            {
+            for (MailConnectionOptions options : connections) {
                 String connectionName = options.value();
-                if (mailClients.containsKey(connectionName))
-                {
+                if (mailClients.containsKey(connectionName)) {
                     continue;
                 }
 
@@ -50,8 +46,13 @@ public class MailClientModule extends AbstractModule implements IGuiceModule<Mai
                         .toProvider(() -> new MailService(client, connectionName, defaultFrom))
                         .in(Singleton.class);
 
-                log.info("Mail client '{}' configured: host={}:{}, ssl={}, startTls={}",
-                        connectionName, options.hostname(), options.port(), options.ssl(), options.startTls());
+                log.info(
+                        "Mail client '{}' configured: host={}:{}, ssl={}, startTls={}",
+                        connectionName,
+                        options.hostname(),
+                        options.port(),
+                        options.ssl(),
+                        options.startTls());
             }
         });
     }
@@ -59,8 +60,7 @@ public class MailClientModule extends AbstractModule implements IGuiceModule<Mai
     /**
      * Converts annotation options to a Vert.x {@link MailConfig}.
      */
-    public static MailConfig toMailConfig(MailConnectionOptions options)
-    {
+    public static MailConfig toMailConfig(MailConnectionOptions options) {
         MailConfig config = new MailConfig();
         config.setHostname(options.hostname());
         config.setPort(options.port());
@@ -73,50 +73,41 @@ public class MailClientModule extends AbstractModule implements IGuiceModule<Mai
         config.setPipelining(options.pipelining());
 
         // StartTLS
-        switch (options.startTls())
-        {
+        switch (options.startTls()) {
             case DISABLED -> config.setStarttls(StartTLSOptions.DISABLED);
             case OPTIONAL -> config.setStarttls(StartTLSOptions.OPTIONAL);
             case REQUIRED -> config.setStarttls(StartTLSOptions.REQUIRED);
         }
 
         // Login
-        switch (options.login())
-        {
+        switch (options.login()) {
             case DISABLED -> config.setLogin(LoginOption.DISABLED);
             case NONE -> config.setLogin(LoginOption.NONE);
             case REQUIRED -> config.setLogin(LoginOption.REQUIRED);
         }
 
         // Credentials
-        if (!options.username().isBlank())
-        {
+        if (!options.username().isBlank()) {
             config.setUsername(options.username());
         }
-        if (!options.password().isBlank())
-        {
+        if (!options.password().isBlank()) {
             config.setPassword(options.password());
         }
 
         // Optional settings
-        if (!options.ehloHostname().isBlank())
-        {
+        if (!options.ehloHostname().isBlank()) {
             config.setOwnHostname(options.ehloHostname());
         }
-        if (!options.authMethods().isBlank())
-        {
+        if (!options.authMethods().isBlank()) {
             config.setAuthMethods(options.authMethods());
         }
-        if (!options.userAgent().isBlank())
-        {
+        if (!options.userAgent().isBlank()) {
             config.setUserAgent(options.userAgent());
         }
-        if (options.maxMailsPerConnection() > 0)
-        {
+        if (options.maxMailsPerConnection() > 0) {
             config.setMaxMailsPerConnection(options.maxMailsPerConnection());
         }
-        if (options.keepAliveTimeout() != 300)
-        {
+        if (options.keepAliveTimeout() != 300) {
             config.setKeepAliveTimeout(options.keepAliveTimeout());
         }
 
@@ -125,5 +116,3 @@ public class MailClientModule extends AbstractModule implements IGuiceModule<Mai
         return config;
     }
 }
-
-
