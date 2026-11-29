@@ -1,13 +1,9 @@
 package com.guicedee.mailclient.implementations;
 
-import com.guicedee.client.utils.ClassLoading;
-
-import com.guicedee.client.IGuiceContext;
 import com.guicedee.client.services.lifecycle.IGuicePreStartup;
+import com.guicedee.client.utils.Discovery;
 import com.guicedee.mailclient.MailConnectionOptions;
 import com.guicedee.vertx.spi.VertXPreStartup;
-import io.github.classgraph.ClassInfo;
-import io.github.classgraph.ClassInfoList;
 import io.github.classgraph.ScanResult;
 import io.vertx.core.Future;
 import lombok.Getter;
@@ -39,26 +35,38 @@ public class MailClientPreStartup implements IGuicePreStartup<MailClientPreStart
     public List<Future<Boolean>> onStartup()
     {
         return List.of(VertXPreStartup.getVertx().executeBlocking(() -> {
-            ScanResult scanResult = IGuiceContext.instance().getScanResult();
-            processConnections(scanResult);
-            processPackageConnections(scanResult);
+            for (Class<?> type : Discovery.annotatedClasses(MailConnectionOptions.class))
+            {
+                registerConnection(type.getPackageName(), type.getAnnotation(MailConnectionOptions.class), false);
+            }
+            var scan = Discovery.scanResult();
+            if (scan != null)
+            {
+                processPackageConnections(scan);
+            }
+            for (Package pkg : Discovery.registeredPackages())
+            {
+                registerConnection(pkg.getName(), pkg.getAnnotation(MailConnectionOptions.class), true);
+            }
             return true;
         }));
     }
 
-    private void processConnections(ScanResult scanResult)
+    private void registerConnection(String packageName, MailConnectionOptions annotation, boolean packageLevel)
     {
-        ClassInfoList connectionClasses = scanResult.getClassesWithAnnotation(MailConnectionOptions.class);
-        connectionClasses.stream()
-                .distinct()
-                .forEach(ci -> {
-                    log.debug("Found Mail Connection on class - {}", ci.getName());
-                    var ann = ClassLoading.loadClass(ci).getAnnotation(MailConnectionOptions.class);
-                    MailConnectionOptions wrapped = wrapConnectionOptions(ann.value(), ann);
-                    String connectionName = wrapped.value();
-                    packageMailConnections.computeIfAbsent(ci.getPackageName(), k -> new ArrayList<>()).add(wrapped);
-                    connectionsByName.putIfAbsent(connectionName, wrapped);
-                });
+        if (annotation == null)
+        {
+            return;
+        }
+        MailConnectionOptions wrapped = wrapConnectionOptions(annotation.value(), annotation);
+        String connectionName = wrapped.value();
+        if (packageLevel && connectionsByName.containsKey(connectionName))
+        {
+            return;
+        }
+        packageMailConnections.computeIfAbsent(packageName, k -> new ArrayList<>()).add(wrapped);
+        connectionsByName.putIfAbsent(connectionName, wrapped);
+        log.debug("Found Mail Connection in {} (connection={})", packageName, connectionName);
     }
 
     private void processPackageConnections(ScanResult scanResult)
@@ -74,15 +82,7 @@ public class MailClientPreStartup implements IGuicePreStartup<MailClientPreStart
                     try
                     {
                         Class<?> packageInfoClass = Class.forName(packageInfoClassName);
-                        var ann = packageInfoClass.getAnnotation(MailConnectionOptions.class);
-                        if (ann != null && !connectionsByName.containsKey(wrapConnectionOptions(ann.value(), ann).value()))
-                        {
-                            MailConnectionOptions wrapped = wrapConnectionOptions(ann.value(), ann);
-                            String connectionName = wrapped.value();
-                            packageMailConnections.computeIfAbsent(packageName, k -> new ArrayList<>()).add(wrapped);
-                            connectionsByName.putIfAbsent(connectionName, wrapped);
-                            log.debug("Found Mail Connection on package-info - {} (connection={})", packageName, connectionName);
-                        }
+                        registerConnection(packageName, packageInfoClass.getAnnotation(MailConnectionOptions.class), true);
                     }
                     catch (ClassNotFoundException ignored)
                     {

@@ -26,7 +26,7 @@ Built on [Vert.x Mail Client](https://vertx.io/docs/vertx-mail-client/java/) · 
 <summary>Gradle (Kotlin DSL)</summary>
 
 ```kotlin
-implementation("guiced.net:mail-client:2.6.0")
+implementation("guiced.net:mail-client:2.7.0-SNAPSHOT")
 ```
 </details>
 
