@@ -1,32 +1,46 @@
 package com.guicedee.mailclient.implementations;
 
 import com.guicedee.client.services.lifecycle.IGuicePreDestroy;
-import lombok.extern.log4j.Log4j2;
+import io.vertx.core.Context;
+import io.vertx.core.Future;
+
+import java.util.ArrayList;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Cleans up Vert.x mail clients on application shutdown.
  */
-@Log4j2
 public class MailClientPreDestroy implements IGuicePreDestroy<MailClientPreDestroy> {
     @Override
     public void onDestroy() {
-        log.info("Shutting down mail clients...");
-
-        MailClientModule.getMailClients().forEach((connectionName, client) -> {
-            try {
-                client.close()
-                        .onSuccess(v -> log.debug("Mail client '{}' closed.", connectionName))
-                        .onFailure(t -> log.error("Failed to close mail client '{}'", connectionName, t));
-            } catch (Exception e) {
-                log.error("Error closing mail client '{}'", connectionName, e);
+        var clients = MailClientModule.getMailClients();
+        var closing = new ArrayList<Future<?>>();
+        try {
+            if (!clients.isEmpty() && Context.isOnEventLoopThread()) {
+                throw new IllegalStateException("Mail client shutdown must run off the Vert.x event loop");
             }
-        });
-
-        log.info("Mail client shutdown complete.");
+            for (var client : clients.values()) {
+                try {
+                    closing.add(client.close());
+                } catch (RuntimeException failure) {
+                    closing.add(Future.failedFuture(failure));
+                }
+            }
+            Future.join(closing).toCompletionStage().toCompletableFuture().get(30, TimeUnit.SECONDS);
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("Interrupted while closing mail clients", interrupted);
+        } catch (Exception failure) {
+            throw new IllegalStateException("Could not close all mail clients", failure);
+        } finally {
+            clients.clear();
+            MailClientPreStartup.getPackageMailConnections().clear();
+            MailClientPreStartup.getConnectionsByName().clear();
+        }
     }
 
     @Override
-    public Integer sortOrder() {
-        return Integer.MAX_VALUE - 100;
+    public Integer shutdownSortOrder() {
+        return Integer.MAX_VALUE - 1000;
     }
 }
